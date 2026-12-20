@@ -2,29 +2,81 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>Flably</title>
 <link rel="icon" type="image/png" href="flably-icon.png">
+<script>
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem("theme"); } catch (e) {}
+    if (!theme) {
+      theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
 <style>
+  :root {
+    --bg: #ffffff;
+    --fg: #000000;
+    --muted: #6e6e73;
+    --faint: #c7c7cc;
+    --line: rgba(0, 0, 0, 0.1);
+    --surface: #f5f5f7;
+    --surface-hover: #ececef;
+    --nav-bg: rgba(255, 255, 255, 0.72);
+    --sk-a: #ececef;
+    --sk-b: #f7f7f9;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #000000;
+    --fg: #f5f5f7;
+    --muted: #86868b;
+    --faint: #48484a;
+    --line: rgba(255, 255, 255, 0.14);
+    --surface: #1d1d1f;
+    --surface-hover: #2a2a2d;
+    --nav-bg: rgba(0, 0, 0, 0.7);
+    --sk-a: #1d1d1f;
+    --sk-b: #2c2c2e;
+    color-scheme: dark;
+  }
+
   * {
     box-sizing: border-box;
   }
 
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    background-color: #0d1117;
-    color: #c9d1d9;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background 0.4s ease, color 0.4s ease;
   }
 
   a {
-    color: #58a6ff;
+    color: inherit;
     text-decoration: none;
   }
 
-  a:hover {
-    text-decoration: underline;
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 
   .up-panel {
@@ -32,229 +84,539 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: 60px;
-    background: #1a1a2e;
     z-index: 1000;
     display: flex;
     align-items: center;
-    padding: 0 32px;
-    gap: 12px;
+    gap: 16px;
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s ease, background 0.4s ease;
+  }
+
+  .up-panel.scrolled {
+    border-bottom-color: var(--line);
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .header-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    object-fit: cover;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .header-brand:hover .header-icon {
+    transform: rotate(-8deg) scale(1.08);
   }
 
   .header-title {
-    font-size: 20px;
-    font-weight: 600;
-    color: #f0f6fc;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .sep {
+    color: var(--faint);
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.4s var(--ease);
+  }
+
+  .theme-toggle:hover {
+    background: var(--surface);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.9) rotate(20deg);
+  }
+
+  .theme-toggle svg {
+    grid-area: 1 / 1;
+    transition: opacity 0.3s ease, transform 0.5s var(--ease);
+  }
+
+  .icon-moon {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+
+  :root[data-theme="dark"] .icon-sun {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.6);
+  }
+
+  :root[data-theme="dark"] .icon-moon {
+    opacity: 1;
+    transform: none;
   }
 
   .main-body {
-    padding-top: 60px;
-    display: flex;
-    justify-content: center;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-top: calc(60px + env(safe-area-inset-top, 0px));
   }
 
   .container {
     width: 100%;
-    max-width: 900px;
-    padding: 32px 0;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .intro {
+    padding: clamp(48px, 10vw, 104px) 0 clamp(32px, 6vw, 56px);
+  }
+
+  .intro-icon {
+    width: clamp(72px, 14vw, 96px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    object-fit: cover;
+    margin-bottom: 28px;
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+    animation: rise 1s var(--ease) forwards;
+    will-change: transform;
   }
 
   .page-title {
-    font-size: 24px;
-    font-weight: 600;
-    color: #f0f6fc;
-    margin: 0 0 24px 0;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #30363d;
+    margin: 0;
+    font-size: clamp(40px, 9vw, 80px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    opacity: 0;
+    transform: translateY(32px);
+    filter: blur(8px);
+    animation: rise 1.1s var(--ease) 0.12s forwards;
+  }
+
+  .page-lead {
+    margin: 16px 0 0;
+    max-width: 460px;
+    color: var(--muted);
+    font-size: clamp(17px, 2.4vw, 20px);
+    opacity: 0;
+    animation: rise 1s var(--ease) 0.3s forwards;
+  }
+
+  @keyframes rise {
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    padding-bottom: clamp(56px, 10vw, 120px);
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 
   .section {
-    background-color: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 6px;
-    margin-bottom: 24px;
+    background: var(--surface);
+    border-radius: 24px;
     overflow: hidden;
+    transition: background 0.4s ease;
   }
 
   .section-header {
-    padding: 12px 16px;
-    background-color: #1c2128;
-    border-bottom: 1px solid #30363d;
+    padding: 22px 24px 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border: 1px solid var(--fg);
+    border-radius: 999px;
+    font-size: 13px;
     font-weight: 600;
-    font-size: 16px;
-    color: #f0f6fc;
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
 
-  .section-header .badge {
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-weight: 500;
+  .badge-release {
+    background: var(--fg);
+    color: var(--bg);
   }
 
-  .badge-release { background-color: #238636; color: #fff; }
-  .badge-beta { background-color: #9e6a03; color: #fff; }
-  .badge-alpha { background-color: #8957e5; color: #fff; }
+  .badge-beta {
+    background: transparent;
+  }
 
-  .section-body { padding: 0; }
+  .badge-alpha {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--muted);
+    color: var(--muted);
+  }
+
+  .section-body {
+    padding: 4px 8px 12px;
+  }
 
   .release-item {
-    padding: 12px 16px;
-    border-bottom: 1px solid #21262d;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: rise 0.7s var(--ease) forwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+    transition: background 0.25s ease;
   }
 
-  .release-item:last-child { border-bottom: none; }
-
-  .release-item a {
-    font-size: 16px;
-    font-weight: 500;
+  .release-item:hover {
+    background: var(--surface-hover);
   }
 
-  .release-item a::before {
-    content: "⬇ ";
-    color: #8b949e;
-    font-size: 14px;
+  .release-item.active {
+    background: var(--bg);
   }
 
-  .help-btn {
-    background: none;
-    border: 1px solid #30363d;
-    color: #8b949e;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
+  .release-link {
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.2s;
+    gap: 10px;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+  }
+
+  .release-link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s ease;
+  }
+
+  .release-link:hover span {
+    border-bottom-color: var(--fg);
+  }
+
+  .release-link svg {
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: transform 0.3s var(--ease), color 0.2s ease;
+  }
+
+  .release-link:hover svg {
+    color: var(--fg);
+    transform: translateY(2px);
+  }
+
+  .release-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
     flex-shrink: 0;
   }
 
-  .help-btn:hover {
-    background-color: #30363d;
-    color: #f0f6fc;
-  }
-
-  .help-btn.active {
-    background-color: #58a6ff;
-    border-color: #58a6ff;
-    color: #fff;
-  }
-
-  .empty {
-    padding: 16px;
-    color: #8b949e;
-    font-style: italic;
-    font-size: 14px;
-  }
-
   .release-date {
-    color: #8b949e;
+    color: var(--muted);
     font-size: 13px;
   }
 
-  .sidebar {
-    position: fixed;
-    top: 92px;
-    right: 32px;
-    width: 400px;
-    max-width: 30vw;
-    height: calc(100vh - 124px);
-    background-color: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 6px;
-    color: #c9d1d9;
-    font-size: 15px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-y: auto;
-    padding: 16px;
-    display: none;
-    z-index: 100;
+  .help-btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease);
   }
 
-  .sidebar::-webkit-scrollbar {
+  .help-btn:hover {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+
+  .help-btn:active {
+    transform: scale(0.9);
+  }
+
+  .release-item.active .help-btn {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+
+  .empty {
+    padding: 14px 16px 18px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .sk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+  }
+
+  .sk {
+    background: linear-gradient(100deg, var(--sk-a) 30%, var(--sk-b) 50%, var(--sk-a) 70%);
+    background-size: 300% 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-radius: 10px;
+  }
+
+  .sk-row .sk:first-child {
+    width: 42%;
+    height: 18px;
+  }
+
+  .sk-row .sk:last-child {
+    width: 18%;
+    height: 14px;
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 28px 24px;
+    transition: background 0.4s ease;
+  }
+
+  .sidebar-head {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .sidebar-date {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .sidebar-text {
+    margin: 0;
+    color: var(--fg);
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .sidebar-placeholder {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .sidebar-inner.swap {
+    animation: swap 0.55s var(--ease);
+  }
+
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .sidebar-text::-webkit-scrollbar {
     width: 8px;
   }
-  .sidebar::-webkit-scrollbar-track {
-    background: #161b22;
-    border-radius: 6px;
-  }
-  .sidebar::-webkit-scrollbar-thumb {
-    background-color: #30363d;
-    border-radius: 6px;
-  }
-  .sidebar::-webkit-scrollbar-thumb:hover {
-    background-color: #484f58;
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
   }
 
-  @media (max-width: 1350px) {
-    .sidebar {
-      position: static;
-      width: 100%;
-      max-width: 900px;
-      height: 400px;
-      margin: 0 auto 32px auto;
+  .reveal.in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .footer {
+    padding: 36px 0 calc(36px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .footer .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  @media (min-width: 720px) {
+    .container {
+      padding: 0 40px;
     }
-    .main-body {
-      flex-direction: column;
-      align-items: center;
+
+    .up-panel {
+      padding-left: max(40px, env(safe-area-inset-left, 0px));
+      padding-right: max(40px, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 28px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 84px;
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--faint) transparent;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .release-date {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    .reveal,
+    .release-item,
+    .intro-icon,
+    .page-title,
+    .page-lead {
+      opacity: 1;
+      transform: none;
+      filter: none;
     }
   }
 </style>
 </head>
 <body>
 
-<div class="up-panel">
-  <img src="flably-icon.png" alt="Flably" class="header-icon">
-  <span class="header-title">Flably</span>
-</div>
+<header class="up-panel" id="nav">
+  <a href="/" class="header-brand" aria-label="sysgm.net"><img src="/assets/sysgmnet.png" alt="" class="header-icon"><span class="header-title">sysgm</span></a>
+  <span class="sep" aria-hidden="true">|</span>
+  <a href="/flably/" class="header-brand" aria-label="Flably"><img src="flably-icon.png" alt="" class="header-icon"><span class="header-title">Flably</span></a>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">
+    <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
 
-<div class="main-body">
+<main class="main-body">
   <div class="container">
-    <h1 class="page-title">Releases</h1>
+    <section class="intro">
+      <img src="flably-icon.png" alt="" class="intro-icon" id="introIcon">
+      <h1 class="page-title">Releases</h1>
+      <p class="page-lead">Download the latest build of Flably and see what changed in every version.</p>
+    </section>
 
-    <div class="section" id="section-release">
-      <div class="section-header">
-        <span class="badge badge-release">Release</span>
-      </div>
-      <div class="section-body" id="body-release"></div>
-    </div>
+    <div class="layout">
+      <div class="sections">
+        <div class="section reveal" id="section-release">
+          <div class="section-header"><span class="badge badge-release">Release</span></div>
+          <div class="section-body" id="body-release"></div>
+        </div>
 
-    <div class="section" id="section-beta">
-      <div class="section-header">
-        <span class="badge badge-beta">Beta</span>
-      </div>
-      <div class="section-body" id="body-beta"></div>
-    </div>
+        <div class="section reveal" id="section-beta">
+          <div class="section-header"><span class="badge badge-beta">Beta</span></div>
+          <div class="section-body" id="body-beta"></div>
+        </div>
 
-    <div class="section" id="section-alpha">
-      <div class="section-header">
-        <span class="badge badge-alpha">Alpha</span>
+        <div class="section reveal" id="section-alpha">
+          <div class="section-header"><span class="badge badge-alpha">Alpha</span></div>
+          <div class="section-body" id="body-alpha"></div>
+        </div>
       </div>
-      <div class="section-body" id="body-alpha"></div>
+
+      <aside class="sidebar reveal" id="sidebar" aria-live="polite">
+        <div class="sidebar-inner" id="sidebar-content">
+          <p class="sidebar-placeholder">Select a release to see what's new.</p>
+        </div>
+      </aside>
     </div>
   </div>
+</main>
 
-  <div class="sidebar" id="sidebar-content"></div>
-</div>
+<footer class="footer">
+  <div class="container">
+    <span>&copy; <span id="year">2026</span> sysgm.net</span>
+    <span>All rights reserved.</span>
+  </div>
+</footer>
 
 <script>
   const releases = {
@@ -292,59 +654,165 @@
     ],
   };
 
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = document.documentElement;
+  const nav = document.getElementById("nav");
+  const sidebar = document.getElementById("sidebar-content");
+  const types = ["release", "beta", "alpha"];
+  const downloadIcon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch (e) {}
+  });
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  function renderSkeleton(type) {
+    const body = document.getElementById("body-" + type);
+    const count = Math.max(1, Math.min(releases[type].length, 3));
+    body.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const row = document.createElement("div");
+      row.className = "sk-row";
+      row.innerHTML = '<div class="sk"></div><div class="sk"></div>';
+      body.appendChild(row);
+    }
+  }
+
+  function showNotes(item, row, fromUser) {
+    document.querySelectorAll(".release-item.active").forEach((el) => el.classList.remove("active"));
+    row.classList.add("active");
+
+    sidebar.innerHTML = "";
+    sidebar.classList.remove("swap");
+
+    if (item.notes && item.notes.trim() !== "") {
+      const head = document.createElement("h2");
+      head.className = "sidebar-head";
+      head.textContent = item.title;
+      const date = document.createElement("p");
+      date.className = "sidebar-date";
+      date.textContent = item.date || "";
+      const text = document.createElement("p");
+      text.className = "sidebar-text";
+      text.textContent = item.notes;
+      sidebar.append(head, date, text);
+    } else {
+      const empty = document.createElement("p");
+      empty.className = "sidebar-placeholder";
+      empty.textContent = "No notes for this release.";
+      sidebar.appendChild(empty);
+    }
+
+    void sidebar.offsetWidth;
+    if (!reduce) sidebar.classList.add("swap");
+
+    if (fromUser && window.innerWidth < 1000) {
+      document.getElementById("sidebar").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  }
+
   function renderSection(type) {
     const body = document.getElementById("body-" + type);
     const items = releases[type];
+    body.innerHTML = "";
 
     if (!items || items.length === 0) {
-      body.innerHTML = '<div class="empty">There\'s nothing here now</div>';
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "There's nothing here now";
+      body.appendChild(empty);
       return;
     }
 
-    body.innerHTML = items
-      .map((item) => {
-        const safeNotes = (item.notes || "").replace(/"/g, '&quot;');
-        const safeDate = item.date || "";
+    items.forEach((item, index) => {
+      const row = document.createElement("div");
+      row.className = "release-item";
+      row.style.setProperty("--i", index);
 
-        return `
-          <div class="release-item">
-            <a href="${item.link}" target="_blank" rel="noopener noreferrer">${item.title}</a>
-            <div style="display: flex; align-items: center; gap: 16px;">
-              <span class="release-date">${safeDate}</span>
-              <button class="help-btn" data-notes="${safeNotes}" onclick="showNotes(this)">?</button>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
+      const link = document.createElement("a");
+      link.className = "release-link";
+      link.href = item.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.innerHTML = downloadIcon;
+      const label = document.createElement("span");
+      label.textContent = item.title;
+      link.appendChild(label);
+      link.addEventListener("click", (e) => e.stopPropagation());
+
+      const meta = document.createElement("div");
+      meta.className = "release-meta";
+      const date = document.createElement("span");
+      date.className = "release-date";
+      date.textContent = item.date || "";
+      const btn = document.createElement("button");
+      btn.className = "help-btn";
+      btn.type = "button";
+      btn.textContent = "?";
+      btn.setAttribute("aria-label", "Show release notes for " + item.title);
+      meta.append(date, btn);
+
+      row.append(link, meta);
+      row.addEventListener("click", () => showNotes(item, row, true));
+      body.appendChild(row);
+    });
   }
 
-  function showNotes(btn) {
-    document.querySelectorAll('.help-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  types.forEach(renderSkeleton);
 
-    const notes = btn.getAttribute('data-notes');
-    const contentEl = document.getElementById('sidebar-content');
-
-    if (notes && notes.trim() !== "") {
-      contentEl.innerText = notes;
-      contentEl.style.display = "block";
-    } else {
-      contentEl.innerText = "";
-      contentEl.style.display = "none";
+  setTimeout(() => {
+    types.forEach(renderSection);
+    const first = document.querySelector(".release-item");
+    if (first) {
+      const type = types.find((t) => releases[t].length > 0);
+      showNotes(releases[type][0], first, false);
     }
+  }, reduce ? 0 : 650);
+
+  const introIcon = document.getElementById("introIcon");
+  let ticking = false;
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = window.scrollY;
+      nav.classList.toggle("scrolled", y > 8);
+      if (!reduce && y < 600) {
+        introIcon.style.translate = "0 " + (y * 0.18).toFixed(1) + "px";
+      }
+    });
   }
 
-  renderSection("release");
-  renderSection("beta");
-  renderSection("alpha");
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
-  window.addEventListener('DOMContentLoaded', () => {
-    const firstBtn = document.querySelector('.help-btn');
-    if (firstBtn) {
-      firstBtn.click();
-    }
-  });
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -6% 0px" }
+    );
+    revealEls.forEach((el, i) => {
+      el.style.transitionDelay = i * 90 + "ms";
+      io.observe(el);
+    });
+  } else {
+    revealEls.forEach((el) => el.classList.add("in"));
+  }
 </script>
 
 </body>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="refresh" content="2;url=/flably/">
+<title>sysgm.net</title>
+<link rel="icon" type="image/png" href="/assets/sysgmnet.png">
+<script>
+  (function () {
+    var path = window.location.pathname;
+    if (path === "/flably/" || path === "/flably/index.html") return;
+    window.location.replace("/flably/" + window.location.search + window.location.hash);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #000000;
+    --muted: #6e6e73;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --fg: #f5f5f7;
+      --muted: #86868b;
+      color-scheme: dark;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: cover;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  p {
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  a {
+    color: var(--fg);
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+      transform: scale(0.94);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div>
+    <img src="/assets/sysgmnet.png" alt="">
+    <p>Redirecting to <a href="/flably/">sysgm.net/flably/</a></p>
+  </div>
+</body>
+</html>
