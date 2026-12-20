@@ -238,3 +238,17 @@
 
   if (!reduceMotion) requestAnimationFrame(tick);
 })();
+
+(function () {
+  var brand = document.querySelector(".brand");
+  if (!brand) return;
+  brand.addEventListener("click", function (e) {
+    if (brand.pathname !== window.location.pathname) return;
+    e.preventDefault();
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (window.location.hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  });
+})();
