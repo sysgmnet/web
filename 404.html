@@ -5,14 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="refresh" content="2;url=/flably/">
+<noscript><meta http-equiv="refresh" content="0;url=/"></noscript>
 <title>sysgm.net</title>
 <link rel="icon" type="image/png" href="/assets/sysgmnet.png">
 <script>
   (function () {
     var path = window.location.pathname;
     if (path === "/flably/" || path === "/flably/index.html") return;
-    window.location.replace("/flably/" + window.location.search + window.location.hash);
+
+    function distance(a, b) {
+      var d = [];
+      for (var i = 0; i <= a.length; i++) {
+        d[i] = [i];
+      }
+      for (var j = 0; j <= b.length; j++) {
+        d[0][j] = j;
+      }
+      for (i = 1; i <= a.length; i++) {
+        for (j = 1; j <= b.length; j++) {
+          var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+          }
+        }
+      }
+      return d[a.length][b.length];
+    }
+
+    var segment = path.split("/").filter(Boolean)[0] || "";
+    try {
+      segment = decodeURIComponent(segment);
+    } catch (e) {}
+    var name = segment.toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]/g, "");
+    var limit = name.length >= 8 ? 2 : 1;
+    var similar = name.length >= 4 && distance(name, "flably") <= limit;
+    var target = similar ? "/flably/" : "/";
+
+    window.location.replace(target);
   })();
 </script>
 <style>
@@ -85,7 +115,7 @@
 <body>
   <div>
     <img src="/assets/sysgmnet.png" alt="">
-    <p>Redirecting to <a href="/flably/">sysgm.net/flably/</a></p>
+    <p>Redirecting&hellip;</p>
   </div>
 </body>
 </html>
